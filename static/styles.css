@@ -649,6 +649,20 @@ body {
   display: block;
 }
 
+.slide-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.slide-ref-note {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
 /* 趨勢折線圖 */
 .chart-legend {
   display: flex;

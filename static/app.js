@@ -38,6 +38,11 @@ const latestPulseEl = document.getElementById("latest-pulse");
 const latestPulseStatusEl = document.getElementById("latest-pulse-status");
 const latestMetaEl = document.getElementById("latest-meta");
 const latestStatusBadge = document.getElementById("latest-status-badge");
+const ringsCardTitle = document.getElementById("rings-card-title");
+const ringsCarousel = document.getElementById("rings-carousel");
+const slidePrevBtn = document.getElementById("slide-prev-btn");
+const slideNextBtn = document.getElementById("slide-next-btn");
+const slideDots = document.querySelectorAll(".slide-dot");
 
 const dailyCountBadge = document.getElementById("daily-count-badge");
 const dailySummaryContent = document.getElementById("daily-summary-content");
@@ -90,6 +95,44 @@ if (backfillToggleBtn) {
       submitBtn.textContent = "記錄並同步至雲端";
     }
   });
+}
+
+function initCarousel() {
+  if (!ringsCarousel) return;
+
+  const slideTitles = ["最新健康環", "收縮壓 SYS 趨勢", "舒張壓 DIA 趨勢", "脈搏 PULSE 趨勢"];
+  let currentSlide = 0;
+
+  const updateSlideUI = (idx) => {
+    currentSlide = Math.max(0, Math.min(slideTitles.length - 1, idx));
+    slideDots.forEach((dot, i) => dot.classList.toggle("active", i === currentSlide));
+    if (ringsCardTitle) {
+      ringsCardTitle.textContent = slideTitles[currentSlide];
+    }
+  };
+
+  const goToSlide = (idx) => {
+    const target = Math.max(0, Math.min(slideTitles.length - 1, idx));
+    const width = ringsCarousel.clientWidth || 1;
+    ringsCarousel.scrollTo({ left: target * width, behavior: "smooth" });
+    updateSlideUI(target);
+  };
+
+  ringsCarousel.addEventListener("scroll", () => {
+    const width = ringsCarousel.clientWidth || 1;
+    const idx = Math.round(ringsCarousel.scrollLeft / width);
+    updateSlideUI(idx);
+  });
+
+  slideDots.forEach((dot) => {
+    dot.addEventListener("click", () => {
+      const idx = parseInt(dot.getAttribute("data-slide") || "0", 10);
+      goToSlide(idx);
+    });
+  });
+
+  if (slidePrevBtn) slidePrevBtn.addEventListener("click", () => goToSlide(currentSlide - 1));
+  if (slideNextBtn) slideNextBtn.addEventListener("click", () => goToSlide(currentSlide + 1));
 }
 
 function initCollapsibles() {
@@ -878,6 +921,7 @@ exportCsvBtn.addEventListener("click", () => {
 // 初始化
 async function initApp() {
   initTheme();
+  initCarousel();
   initCollapsibles();
   renderMembers();
   await syncMembersFromCloud();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>阿秋血壓觀測站</title>
-  <link rel="stylesheet" href="/static/styles.css?v=20261219j" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261219k" />
 </head>
 <body>
   <div class="app-shell">
@@ -113,70 +113,124 @@
         <div id="share-fallback-box" class="share-fallback hidden" role="region" aria-live="polite"></div>
       </section>
 
-      <!-- Apple Watch 三環健康指標 -->
-      <section class="card rings-card collapsible-card" aria-label="最新健康指標">
+      <!-- Apple Watch 三環健康指標（可左右滑動切換三張獨立趨勢圖） -->
+      <section class="card rings-card collapsible-card" aria-label="最新健康指標與長期趨勢">
         <div class="card-header">
           <div class="card-title-group">
-            <h2>最新健康環</h2>
+            <h2 id="rings-card-title">最新健康環</h2>
             <span id="latest-status-badge" class="status-pill status-neutral">尚無紀錄</span>
           </div>
-          <button class="collapse-btn" type="button" data-target="rings-body" aria-expanded="true">
-            收合 ▲
-          </button>
+          <div class="header-actions">
+            <div class="slide-controls" aria-label="切換健康環與趨勢圖">
+              <button id="slide-prev-btn" class="slide-nav-btn" type="button" aria-label="上一頁">◀</button>
+              <span class="slide-dots">
+                <button class="slide-dot active" type="button" data-slide="0" aria-label="最新健康環"></button>
+                <button class="slide-dot" type="button" data-slide="1" aria-label="收縮壓 SYS 趨勢"></button>
+                <button class="slide-dot" type="button" data-slide="2" aria-label="舒張壓 DIA 趨勢"></button>
+                <button class="slide-dot" type="button" data-slide="3" aria-label="脈搏 PULSE 趨勢"></button>
+              </span>
+              <button id="slide-next-btn" class="slide-nav-btn" type="button" aria-label="下一頁">▶</button>
+            </div>
+            <button class="collapse-btn" type="button" data-target="rings-body" aria-expanded="true">
+              收合 ▲
+            </button>
+          </div>
         </div>
 
         <div id="rings-body" class="collapsible-body">
-          <div class="rings-layout">
-            <div class="rings-svg-wrap">
-              <svg viewBox="0 0 220 220" class="watch-rings" aria-hidden="true">
-                <!-- 外環：SYS 收縮壓 -->
-                <circle class="ring-bg ring-sys-bg" cx="110" cy="110" r="92" />
-                <circle id="ring-sys" class="ring-fg ring-sys-fg" cx="110" cy="110" r="92" />
-                <!-- 中環：DIA 舒張壓 -->
-                <circle class="ring-bg ring-dia-bg" cx="110" cy="110" r="68" />
-                <circle id="ring-dia" class="ring-fg ring-dia-fg" cx="110" cy="110" r="68" />
-                <!-- 內環：PULSE 脈搏 -->
-                <circle class="ring-bg ring-pulse-bg" cx="110" cy="110" r="44" />
-                <circle id="ring-pulse" class="ring-fg ring-pulse-fg" cx="110" cy="110" r="44" />
-              </svg>
-              <div class="rings-center-label">
-                <span id="rings-emoji" class="rings-emoji">❤️</span>
+          <div id="rings-carousel" class="rings-carousel">
+            <!-- 第 1 頁：最新健康環 -->
+            <div class="carousel-slide">
+              <div class="rings-layout">
+                <div class="rings-svg-wrap">
+                  <svg viewBox="0 0 220 220" class="watch-rings" aria-hidden="true">
+                    <!-- 外環：SYS 收縮壓 -->
+                    <circle class="ring-bg ring-sys-bg" cx="110" cy="110" r="92" />
+                    <circle id="ring-sys" class="ring-fg ring-sys-fg" cx="110" cy="110" r="92" />
+                    <!-- 中環：DIA 舒張壓 -->
+                    <circle class="ring-bg ring-dia-bg" cx="110" cy="110" r="68" />
+                    <circle id="ring-dia" class="ring-fg ring-dia-fg" cx="110" cy="110" r="68" />
+                    <!-- 內環：PULSE 脈搏 -->
+                    <circle class="ring-bg ring-pulse-bg" cx="110" cy="110" r="44" />
+                    <circle id="ring-pulse" class="ring-fg ring-pulse-fg" cx="110" cy="110" r="44" />
+                  </svg>
+                  <div class="rings-center-label">
+                    <span id="rings-emoji" class="rings-emoji">❤️</span>
+                  </div>
+                </div>
+
+                <div class="rings-metrics">
+                  <div class="metric-item">
+                    <span class="metric-dot dot-sys"></span>
+                    <div class="metric-text">
+                      <span class="metric-name">收縮壓 SYS</span>
+                      <span class="metric-val tabular" id="latest-sys">--</span>
+                    </div>
+                    <span class="metric-unit">mmHg</span>
+                  </div>
+                  <div class="metric-item">
+                    <span class="metric-dot dot-dia"></span>
+                    <div class="metric-text">
+                      <span class="metric-name">舒張壓 DIA</span>
+                      <span class="metric-val tabular" id="latest-dia">--</span>
+                    </div>
+                    <span class="metric-unit">mmHg</span>
+                  </div>
+                  <div class="metric-item">
+                    <span class="metric-dot dot-pulse"></span>
+                    <div class="metric-text">
+                      <span class="metric-name">脈搏 PULSE</span>
+                      <span class="metric-val tabular" id="latest-pulse">--</span>
+                    </div>
+                    <span class="metric-unit">bpm</span>
+                  </div>
+                  <div class="latest-meta" id="latest-pulse-status"></div>
+                  <div class="latest-meta" id="latest-meta">尚未量測</div>
+                </div>
               </div>
+
+              <div class="legend-guide">
+                <span>血壓：🔵偏低 &lt;100/55 ｜ 🟢正常 &lt;120/80 ｜ 🔴偏高 &ge;130/80</span>
+                <span>脈搏：🔵偏低 55-59 ｜ 🟢正常 60-75 ｜ 🟠偏快/注意 76-99或50-54 ｜ 🔴不正常 &ge;100或&lt;50</span>
+              </div>
+              <div class="swipe-hint">← 向左滑動依序查看：收縮壓 / 舒張壓 / 脈搏獨立趨勢圖 →</div>
             </div>
 
-            <div class="rings-metrics">
-              <div class="metric-item">
-                <span class="metric-dot dot-sys"></span>
-                <div class="metric-text">
-                  <span class="metric-name">收縮壓 SYS</span>
-                  <span class="metric-val tabular" id="latest-sys">--</span>
-                </div>
-                <span class="metric-unit">mmHg</span>
+            <!-- 第 2 頁：收縮壓 SYS 獨立趨勢圖 -->
+            <div class="carousel-slide">
+              <div class="slide-subhead">
+                <span class="avg-pill avg-sys tabular" id="avg-sys-badge">平均 -- mmHg</span>
+                <span class="slide-ref-note">虛線基準：120 mmHg</span>
               </div>
-              <div class="metric-item">
-                <span class="metric-dot dot-dia"></span>
-                <div class="metric-text">
-                  <span class="metric-name">舒張壓 DIA</span>
-                  <span class="metric-val tabular" id="latest-dia">--</span>
-                </div>
-                <span class="metric-unit">mmHg</span>
+              <div id="chart-sys-wrap" class="chart-wrap">
+                <div class="empty-state">累積紀錄後將顯示收縮壓趨勢圖</div>
               </div>
-              <div class="metric-item">
-                <span class="metric-dot dot-pulse"></span>
-                <div class="metric-text">
-                  <span class="metric-name">脈搏 PULSE</span>
-                  <span class="metric-val tabular" id="latest-pulse">--</span>
-                </div>
-                <span class="metric-unit">bpm</span>
-              </div>
-              <div class="latest-meta" id="latest-pulse-status"></div>
-              <div class="latest-meta" id="latest-meta">尚未量測</div>
+              <div class="swipe-hint">← 左右滑動切換：健康環 / 收縮壓 / 舒張壓 / 脈搏 →</div>
             </div>
-          </div>
 
-          <div class="legend-guide">
-            <span>血壓：🔵偏低 &lt;100/55 ｜ 🟢正常 &lt;120/80 ｜ 🔴偏高 &ge;130/80</span>
-            <span>脈搏：🔵偏低 55-59 ｜ 🟢正常 60-75 ｜ 🟠偏快/注意 76-99或50-54 ｜ 🔴不正常 &ge;100或&lt;50</span>
+            <!-- 第 3 頁：舒張壓 DIA 獨立趨勢圖 -->
+            <div class="carousel-slide">
+              <div class="slide-subhead">
+                <span class="avg-pill avg-dia tabular" id="avg-dia-badge">平均 -- mmHg</span>
+                <span class="slide-ref-note">虛線基準：80 mmHg</span>
+              </div>
+              <div id="chart-dia-wrap" class="chart-wrap">
+                <div class="empty-state">累積紀錄後將顯示舒張壓趨勢圖</div>
+              </div>
+              <div class="swipe-hint">← 左右滑動切換：健康環 / 收縮壓 / 舒張壓 / 脈搏 →</div>
+            </div>
+
+            <!-- 第 4 頁：脈搏 PULSE 獨立趨勢圖 -->
+            <div class="carousel-slide">
+              <div class="slide-subhead">
+                <span class="avg-pill avg-pulse tabular" id="avg-pulse-badge">平均 -- 次/分</span>
+                <span class="slide-ref-note">虛線基準：75 次/分</span>
+              </div>
+              <div id="chart-pulse-wrap" class="chart-wrap">
+                <div class="empty-state">累積紀錄後將顯示脈搏趨勢圖</div>
+              </div>
+              <div class="swipe-hint">← 左右滑動切換：健康環 / 收縮壓 / 舒張壓 / 脈搏 →</div>
+            </div>
           </div>
         </div>
       </section>
@@ -202,63 +256,6 @@
             <div class="empty-state">今日尚未有量測紀錄</div>
           </div>
         </div>
-      </section>
-
-      <!-- 三張獨立長期趨勢折線圖 -->
-      <section class="trends-section" aria-label="長期健康趨勢">
-        <!-- 1. 收縮壓 SYS -->
-        <article class="card trend-card collapsible-card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <h2>收縮壓 SYS 趨勢</h2>
-              <span id="avg-sys-badge" class="avg-pill avg-sys tabular">平均 -- mmHg</span>
-            </div>
-            <button class="collapse-btn" type="button" data-target="trend-sys-body" aria-expanded="true">
-              收合 ▲
-            </button>
-          </div>
-          <div id="trend-sys-body" class="collapsible-body">
-            <div id="chart-sys-wrap" class="chart-wrap">
-              <div class="empty-state">累積紀錄後將顯示收縮壓趨勢圖</div>
-            </div>
-          </div>
-        </article>
-
-        <!-- 2. 舒張壓 DIA -->
-        <article class="card trend-card collapsible-card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <h2>舒張壓 DIA 趨勢</h2>
-              <span id="avg-dia-badge" class="avg-pill avg-dia tabular">平均 -- mmHg</span>
-            </div>
-            <button class="collapse-btn" type="button" data-target="trend-dia-body" aria-expanded="true">
-              收合 ▲
-            </button>
-          </div>
-          <div id="trend-dia-body" class="collapsible-body">
-            <div id="chart-dia-wrap" class="chart-wrap">
-              <div class="empty-state">累積紀錄後將顯示舒張壓趨勢圖</div>
-            </div>
-          </div>
-        </article>
-
-        <!-- 3. 脈搏 PULSE -->
-        <article class="card trend-card collapsible-card">
-          <div class="card-header">
-            <div class="card-title-group">
-              <h2>脈搏 PULSE 趨勢</h2>
-              <span id="avg-pulse-badge" class="avg-pill avg-pulse tabular">平均 -- 次/分</span>
-            </div>
-            <button class="collapse-btn" type="button" data-target="trend-pulse-body" aria-expanded="true">
-              收合 ▲
-            </button>
-          </div>
-          <div id="trend-pulse-body" class="collapsible-body">
-            <div id="chart-pulse-wrap" class="chart-wrap">
-              <div class="empty-state">累積紀錄後將顯示脈搏趨勢圖</div>
-            </div>
-          </div>
-        </article>
       </section>
 
       <!-- 歷史紀錄與匯出 CSV -->
@@ -287,6 +284,6 @@
     </main>
   </div>
 
-  <script src="/static/app.js?v=20261219j"></script>
+  <script src="/static/app.js?v=20261219k"></script>
 </body>
 </html>
