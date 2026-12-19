@@ -186,6 +186,8 @@ body {
 }
 
 .card {
+  min-width: 0;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -235,6 +237,10 @@ body {
 .collapse-btn:hover {
   color: var(--text);
   border-color: var(--accent);
+}
+
+.collapsible-body {
+  min-width: 0;
 }
 
 .collapsible-body.collapsed {
@@ -560,6 +566,8 @@ body {
 /* 可左右滑動的健康環 / 長期趨勢卡片 */
 .rings-carousel {
   display: flex;
+  width: 100%;
+  min-width: 0;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
@@ -574,6 +582,7 @@ body {
 .carousel-slide {
   flex: 0 0 100%;
   width: 100%;
+  min-width: 0;
   scroll-snap-align: start;
 }
 
@@ -683,8 +692,8 @@ body {
 
 .trend-svg {
   width: 100%;
-  min-width: 320px;
-  height: 205px;
+  height: auto;
+  max-height: 215px;
   display: block;
 }
 
@@ -911,6 +920,10 @@ body {
   .history-row {
     grid-template-columns: 1fr auto;
     gap: 8px;
+  }
+  .row-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
   }
 }
 
