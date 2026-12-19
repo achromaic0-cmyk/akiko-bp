@@ -383,18 +383,33 @@ function shareToFamilyGroup(shareText, flexMessage) {
   }
 }
 
+function getAppPublicUrl() {
+  return window.location.origin;
+}
+
 function buildSingleShareText(r) {
-  const pulsePart = r.pulse_status ? `（${r.pulse_emoji} ${r.pulse_status}）` : "";
-  return [
-    `📊 ${r.member} 血壓紀錄（${r.period} ${r.display_time}）`,
-    `• 收縮壓 SYS：${r.sys} mmHg`,
-    `• 舒張壓 DIA：${r.dia} mmHg`,
-    `• 脈搏 PULSE：${r.pulse} bpm ${pulsePart}`,
-    `• 血壓評估：${r.emoji} ${r.status}`,
-  ].join("\n");
+  const lines = [
+    `【阿秋血壓觀測站】`,
+    `👤 對象：${r.member}`,
+    `🕒 時間：${r.display_time}（${r.period}）`,
+    `━━━━━━━━━━━━━━`,
+    `❤️ 收縮壓：${r.sys} mmHg`,
+    `💙 舒張壓：${r.dia} mmHg`,
+    `💓 脈　搏：${r.pulse} 次/分`,
+    `━━━━━━━━━━━━━━`,
+    `📌 血壓評估：${r.emoji} ${r.status}`,
+  ];
+  if (r.pulse_status) {
+    lines.push(`📌 脈搏評估：${r.pulse_emoji} ${r.pulse_status}`);
+  }
+  lines.push(``);
+  lines.push(`🔗 查看完整趨勢與歷史紀錄：`);
+  lines.push(getAppPublicUrl());
+  return lines.join("\n");
 }
 
 function buildSingleFlexMessage(r) {
+  const appUrl = getAppPublicUrl();
   return {
     type: "flex",
     altText: `${r.emoji} ${r.member} 血壓紀錄：${r.sys}/${r.dia} mmHg，脈搏 ${r.pulse} (${r.status})`,
@@ -408,7 +423,7 @@ function buildSingleFlexMessage(r) {
         paddingAll: "14px",
         contents: [
           { type: "text", text: `${r.emoji} ${r.member} 血壓紀錄`, color: "#FFFFFF", weight: "bold", size: "lg" },
-          { type: "text", text: `${r.period} ・ ${r.display_time}`, color: "#FFFFFFCC", size: "xs", margin: "xs" },
+          { type: "text", text: `${r.display_time}（${r.period}）`, color: "#FFFFFFCC", size: "xs", margin: "xs" },
         ],
       },
       body: {
@@ -416,12 +431,24 @@ function buildSingleFlexMessage(r) {
         layout: "vertical",
         spacing: "sm",
         contents: [
-          { type: "text", text: `收縮壓 SYS：${r.sys} mmHg`, size: "md", weight: "bold" },
-          { type: "text", text: `舒張壓 DIA：${r.dia} mmHg`, size: "md", weight: "bold" },
-          { type: "text", text: `脈搏 PULSE：${r.pulse} bpm`, size: "md", weight: "bold" },
+          { type: "text", text: `收縮壓：${r.sys} mmHg`, size: "md", weight: "bold" },
+          { type: "text", text: `舒張壓：${r.dia} mmHg`, size: "md", weight: "bold" },
+          { type: "text", text: `脈　搏：${r.pulse} 次/分`, size: "md", weight: "bold" },
           { type: "separator", margin: "md" },
-          { type: "text", text: `血壓判定：${r.emoji} ${r.status}`, size: "sm", margin: "sm" },
-          ...(r.pulse_status ? [{ type: "text", text: `脈搏判定：${r.pulse_emoji} ${r.pulse_status}`, size: "sm" }] : []),
+          { type: "text", text: `血壓評估：${r.emoji} ${r.status}`, size: "sm", margin: "sm" },
+          ...(r.pulse_status ? [{ type: "text", text: `脈搏評估：${r.pulse_emoji} ${r.pulse_status}`, size: "sm" }] : []),
+        ],
+      },
+      footer: {
+        type: "box",
+        layout: "vertical",
+        contents: [
+          {
+            type: "button",
+            style: "link",
+            height: "sm",
+            action: { type: "uri", label: "查看完整趨勢與紀錄 →", uri: appUrl },
+          },
         ],
       },
     },
@@ -430,15 +457,22 @@ function buildSingleFlexMessage(r) {
 
 function buildDailyShareText(summary) {
   return [
-    `📋 ${summary.member} 今日血壓彙整（${summary.dateKey}）`,
-    `• 今日共量測：${summary.count} 次`,
-    `• 平均血壓：${summary.avgSys}/${summary.avgDia} mmHg`,
-    `• 平均脈搏：${summary.avgPulse} 次/分`,
-    `• 今日最高：${summary.maxSys}/${summary.maxDia} mmHg`,
+    `【阿秋血壓觀測站｜今日彙整】`,
+    `👤 對象：${summary.member}`,
+    `📅 日期：${summary.dateKey}（共 ${summary.count} 次）`,
+    `━━━━━━━━━━━━━━`,
+    `📊 平均血壓：${summary.avgSys} / ${summary.avgDia} mmHg`,
+    `💓 平均脈搏：${summary.avgPulse} 次/分`,
+    `🔺 今日最高：${summary.maxSys} / ${summary.maxDia} mmHg`,
+    `━━━━━━━━━━━━━━`,
+    ``,
+    `🔗 查看完整趨勢與歷史紀錄：`,
+    getAppPublicUrl(),
   ].join("\n");
 }
 
 function buildDailyFlexMessage(summary) {
+  const appUrl = getAppPublicUrl();
   return {
     type: "flex",
     altText: `📋 ${summary.member} 今日血壓彙整：平均 ${summary.avgSys}/${summary.avgDia} mmHg`,
@@ -460,9 +494,21 @@ function buildDailyFlexMessage(summary) {
         layout: "vertical",
         spacing: "sm",
         contents: [
-          { type: "text", text: `平均血壓：${summary.avgSys}/${summary.avgDia} mmHg`, size: "md", weight: "bold" },
+          { type: "text", text: `平均血壓：${summary.avgSys} / ${summary.avgDia} mmHg`, size: "md", weight: "bold" },
           { type: "text", text: `平均脈搏：${summary.avgPulse} 次/分`, size: "md", weight: "bold" },
-          { type: "text", text: `今日最高：${summary.maxSys}/${summary.maxDia} mmHg`, size: "sm", color: "#636366" },
+          { type: "text", text: `今日最高：${summary.maxSys} / ${summary.maxDia} mmHg`, size: "sm", color: "#636366" },
+        ],
+      },
+      footer: {
+        type: "box",
+        layout: "vertical",
+        contents: [
+          {
+            type: "button",
+            style: "link",
+            height: "sm",
+            action: { type: "uri", label: "查看完整趨勢與紀錄 →", uri: appUrl },
+          },
         ],
       },
     },
